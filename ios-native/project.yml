@@ -40,7 +40,11 @@ targets:
         NSLocalNetworkUsageDescription: The SWW Atlas connects to your home server to store your trips.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-          NSAllowsArbitraryLoads: true
+          NSExceptionDomains:
+            192.168.32.48:
+              NSExceptionAllowsInsecureHTTPLoads: true
+            100.94.227.14:
+              NSExceptionAllowsInsecureHTTPLoads: true
   AtlasNativeUITests:
     type: bundle.ui-testing
     platform: iOS

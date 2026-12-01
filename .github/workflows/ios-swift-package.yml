@@ -18,6 +18,20 @@ jobs:
           xcodebuild -project ios-native/AtlasNative.xcodeproj -scheme AtlasNative \
             -configuration Release -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/atlas-swift" \
             CODE_SIGNING_ALLOWED=NO build
+      - name: Verify server transport exceptions in built app
+        run: |
+          python3 - "$RUNNER_TEMP/atlas-swift/Build/Products/Release-iphoneos/TheSWWAtlas.app/Info.plist" <<'PY'
+          import plistlib
+          import sys
+
+          with open(sys.argv[1], "rb") as plist_file:
+              ats = plistlib.load(plist_file).get("NSAppTransportSecurity", {})
+          exceptions = ats.get("NSExceptionDomains", {})
+          for address in ("192.168.32.48", "100.94.227.14"):
+              if exceptions.get(address, {}).get("NSExceptionAllowsInsecureHTTPLoads") is not True:
+                  raise SystemExit(f"Missing HTTP transport exception for {address}")
+          print("Both server addresses have HTTP transport exceptions in the built app.")
+          PY
       - name: Package unsigned IPA
         run: |
           mkdir -p "$RUNNER_TEMP/package/Payload"
